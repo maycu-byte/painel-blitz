@@ -13,9 +13,10 @@ try {
   out = await page.evaluate(async () => {
     const s = [...document.scripts].map((x) => x.src).find((u) => /recaptcha.*render=/.test(u));
     const key = s ? new URL(s).searchParams.get('render') : null;
-    if (!key || !window.grecaptcha) return { erro: 'sem grecaptcha', key, temGre: !!window.grecaptcha };
+    const g = window.grecaptcha && (window.grecaptcha.enterprise || window.grecaptcha);
+    if (!key || !g || !g.execute) return { erro: 'sem grecaptcha', key, ent: !!(window.grecaptcha && window.grecaptcha.enterprise) };
     let token = null;
-    try { await new Promise((r) => window.grecaptcha.ready(r)); token = await window.grecaptcha.execute(key, { action: 'get_georss' }); } catch (e) { return { erro: 'token ' + e, key }; }
+    try { await new Promise((r) => g.ready(r)); token = await g.execute(key, { action: 'get_georss' }); } catch (e) { return { erro: 'token ' + e, key }; }
     const u = '/live-map/api/georss?top=-3.736&bottom=-3.748&left=-38.531&right=-38.510&env=row&types=alerts,traffic';
     try {
       const r = await fetch(u, { headers: { 'x-recaptcha-token': token, accept: 'application/json, text/plain, */*' } });
