@@ -1,0 +1,9 @@
+{
+  "name": "painel-blitz",
+  "private": true,
+  "type": "module",
+  "description": "Sonda/robô headless: lê blitz (POLICE) da Waze e (depois) joga no Supabase.",
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}
